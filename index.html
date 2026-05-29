@@ -1,467 +1,155 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI Product Listing Generator</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
-  <style>
-    :root {
-      --border-radius-lg: 12px;
-      --border-radius-md: 8px;
-      --color-text-primary: #1a1a2e;
-      --color-text-secondary: #555;
-      --color-text-tertiary: #888;
-      --color-background-primary: #fff;
-      --color-background-secondary: #f5f5f5;
-      --color-border-secondary: #ddd;
-      --color-border-tertiary: #e8e8e8;
-    }
-    *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f8f7ff;min-height:100vh;display:flex;justify-content:center;padding:1rem}
-    .app{padding:1.5rem 0;max-width:680px;width:100%}
-
-    .hero{background:#7F77DD;border-radius:var(--border-radius-lg);padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:14px}
-    .hero-icon{width:48px;height:48px;background:#534AB7;border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-    .hero-icon i{font-size:24px;color:#EEEDFE}
-    .hero h1{font-size:18px;font-weight:500;color:#fff;margin-bottom:2px}
-    .hero p{font-size:12px;color:#CECBF6}
-    .upload-zone{border:2px dashed #AFA9EC;border-radius:var(--border-radius-lg);padding:1.75rem;text-align:center;cursor:pointer;transition:all 0.2s;background:#EEEDFE22;margin-bottom:1rem}
-    .upload-zone:hover{border-color:#7F77DD;background:#EEEDFE55}
-    .upload-zone.dragover{border-color:#534AB7;background:#EEEDFE88}
-    .upload-zone i{font-size:36px;color:#7F77DD;display:block;margin-bottom:8px}
-    .upload-zone p{font-size:14px;color:#534AB7;font-weight:500}
-    .upload-zone span{font-size:12px;color:var(--color-text-tertiary)}
-    .image-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem}
-    .img-thumb{position:relative;aspect-ratio:1;border-radius:var(--border-radius-md);overflow:hidden;border:2px solid #CECBF6;background:var(--color-background-secondary)}
-    .img-thumb img{width:100%;height:100%;object-fit:cover}
-    .img-thumb .remove{position:absolute;top:4px;right:4px;background:#E24B4A;color:white;border:none;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center}
-
-    .api-section{background:var(--color-background-primary);border:1.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1rem}
-    .api-section h3{font-size:13px;font-weight:500;color:var(--color-text-secondary);margin-bottom:10px;display:flex;align-items:center;gap:6px}
-    .ai-toggle{display:flex;gap:8px;margin-bottom:12px}
-    .ai-opt{flex:1;padding:10px;border-radius:var(--border-radius-md);border:2px solid var(--color-border-tertiary);cursor:pointer;text-align:center;transition:all 0.2s;background:var(--color-background-primary)}
-    .ai-opt:hover{border-color:#AFA9EC}
-    .ai-opt.selected{border-color:#7F77DD;background:#EEEDFE}
-    .ai-opt .ai-name{font-size:13px;font-weight:600;color:var(--color-text-primary)}
-    .ai-opt .ai-tag{font-size:10px;padding:2px 8px;border-radius:10px;margin-top:4px;display:inline-block;font-weight:500}
-    .free-tag{background:#E1F5EE;color:#0F6E56}
-    .paid-tag{background:#FFF3CD;color:#633806}
-    .ai-opt .ai-desc{font-size:11px;color:var(--color-text-tertiary);margin-top:3px}
-
-    .controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem}
-    .field label{font-size:12px;color:var(--color-text-secondary);display:block;margin-bottom:4px;font-weight:500}
-    .field select,.field input{width:100%;font-size:13px;padding:8px 10px;border-radius:var(--border-radius-md);border:1.5px solid #AFA9EC;background:var(--color-background-primary);color:var(--color-text-primary)}
-    .field select:focus,.field input:focus{border-color:#7F77DD;outline:none}
-    .field-full{grid-column:1/-1}
-    .api-field{margin-top:10px}
-    .api-field label{font-size:12px;color:var(--color-text-secondary);display:block;margin-bottom:4px;font-weight:500}
-    .api-field input{width:100%;font-size:13px;padding:8px 10px;border-radius:var(--border-radius-md);border:1.5px solid #AFA9EC;background:var(--color-background-primary);color:var(--color-text-primary)}
-    .api-field input:focus{border-color:#7F77DD;outline:none}
-    .api-field small{font-size:11px;color:var(--color-text-tertiary);margin-top:3px;display:block}
-    .api-field a{color:#7F77DD;text-decoration:none;font-weight:500}
-    .api-field a:hover{text-decoration:underline}
-
-    .gen-btn{width:100%;padding:13px;background:#7F77DD;color:white;border:none;border-radius:var(--border-radius-md);font-size:15px;font-weight:500;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px}
-    .gen-btn:hover{background:#534AB7}
-    .gen-btn:disabled{background:#AFA9EC;cursor:not-allowed}
-    .tip{font-size:12px;color:var(--color-text-secondary);margin-top:8px;text-align:center}
-    .progress-bar{height:4px;background:#EEEDFE;border-radius:2px;margin-top:10px;overflow:hidden;display:none}
-    .progress-fill{height:100%;background:#7F77DD;border-radius:2px;transition:width 0.4s}
-    .results{margin-top:1.5rem}
-    .platform-tabs{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap}
-    .tab{padding:7px 16px;border-radius:20px;font-size:12px;cursor:pointer;border:1.5px solid #AFA9EC;background:var(--color-background-primary);color:var(--color-text-secondary);transition:all 0.2s;font-weight:500}
-    .tab.active.amazon{background:#FF9900;color:white;border-color:#FF9900}
-    .tab.active.flipkart{background:#2874F0;color:white;border-color:#2874F0}
-    .tab.active.meesho{background:#F43397;color:white;border-color:#F43397}
-    .tab.active.aplus{background:#7F77DD;color:white;border-color:#7F77DD}
-    .tab.active.summary{background:#1D9E75;color:white;border-color:#1D9E75}
-
-    .listing-card{background:var(--color-background-primary);border:1.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem}
-    .card-amazon{border-top:3px solid #FF9900}
-    .card-flipkart{border-top:3px solid #2874F0}
-    .card-meesho{border-top:3px solid #F43397}
-    .card-aplus{border-top:3px solid #7F77DD}
-    .listing-card h3{font-size:12px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
-    .listing-card .content{font-size:14px;color:var(--color-text-primary);line-height:1.6}
-    .listing-card .content ul{padding-left:16px}
-    .listing-card .content li{margin-bottom:6px}
-    .copy-btn{margin-left:auto;padding:3px 10px;font-size:11px;border-radius:12px;border:1px solid var(--color-border-secondary);background:transparent;cursor:pointer;color:var(--color-text-secondary)}
-    .copy-btn:hover{background:var(--color-background-secondary)}
-    .kw-cloud{display:flex;flex-wrap:wrap;gap:6px}
-    .kw{font-size:12px;padding:4px 10px;border-radius:12px;font-weight:500}
-    .kw-amazon{background:#FFF3CD;color:#633806}
-    .kw-flipkart{background:#E6F1FB;color:#042C53}
-    .kw-meesho{background:#FBEAF0;color:#4B1528}
-
-    .aplus-section{border-left:3px solid #7F77DD;padding-left:12px;margin-bottom:14px;border-radius:0}
-    .aplus-section h4{font-size:13px;font-weight:500;color:#534AB7;margin-bottom:4px}
-    .aplus-section p{font-size:13px;color:var(--color-text-primary);line-height:1.6}
-    .loader{text-align:center;padding:2.5rem}
-    .spinner{width:32px;height:32px;border:3px solid #EEEDFE;border-top-color:#7F77DD;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 12px}
-    @keyframes spin{to{transform:rotate(360deg)}}
-    .loader p{font-size:13px;color:var(--color-text-secondary)}
-    .loader small{font-size:11px;color:var(--color-text-tertiary);display:block;margin-top:4px}
-    .summary-card{background:#E1F5EE;border:1.5px solid #5DCAA5;border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1rem;display:flex;gap:10px;align-items:flex-start}
-    .summary-card i{font-size:20px;color:#0F6E56;flex-shrink:0;margin-top:2px}
-    .summary-card p{font-size:14px;color:#085041;line-height:1.5}
-    .err-card{background:#FCEBEB;border:1.5px solid #F09595;border-radius:var(--border-radius-lg);padding:1rem 1.25rem;display:flex;gap:10px;align-items:flex-start}
-    .err-card i{font-size:20px;color:#A32D2D;flex-shrink:0}
-    .err-card p{font-size:13px;color:#501313;line-height:1.5}
-    #fileInput{display:none}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Product Listing Generator</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root{--rad-lg:12px;--rad-md:8px;--txt1:#1a1a2e;--txt2:#555;--txt3:#888;--bg1:#fff;--bg2:#f5f5f5;--brd:#e8e8e8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f8f7ff;min-height:100vh;display:flex;justify-content:center;padding:1rem}
+.app{padding:1.5rem 0;max-width:680px;width:100%}
+.hero{background:#7F77DD;border-radius:var(--rad-lg);padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:14px}
+.hero-icon{width:48px;height:48px;background:#534AB7;border-radius:var(--rad-md);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hero-icon i{font-size:24px;color:#EEEDFE}
+.hero h1{font-size:18px;font-weight:500;color:#fff;margin-bottom:2px}
+.hero p{font-size:12px;color:#CECBF6}
+.upload-zone{border:2px dashed #AFA9EC;border-radius:var(--rad-lg);padding:1.75rem;text-align:center;cursor:pointer;transition:all .2s;background:rgba(238,237,254,.13);margin-bottom:1rem}
+.upload-zone:hover{border-color:#7F77DD;background:rgba(238,237,254,.33)}
+.upload-zone.dragover{border-color:#534AB7;background:rgba(238,237,254,.53)}
+.upload-zone i{font-size:36px;color:#7F77DD;display:block;margin-bottom:8px}
+.upload-zone p{font-size:14px;color:#534AB7;font-weight:500}
+.upload-zone span{font-size:12px;color:var(--txt3)}
+.image-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem}
+.img-thumb{position:relative;aspect-ratio:1;border-radius:var(--rad-md);overflow:hidden;border:2px solid #CECBF6;background:var(--bg2)}
+.img-thumb img{width:100%;height:100%;object-fit:cover}
+.img-thumb .remove{position:absolute;top:4px;right:4px;background:#E24B4A;color:#fff;border:none;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
 </head>
 <body>
-
 <div class="app">
-  <div class="hero">
-    <div class="hero-icon"><i class="ti ti-sparkles" aria-hidden="true"></i></div>
-    <div>
-      <h1>AI Product Listing Generator</h1>
-      <p>Images upload karo — Amazon, Meesho, Flipkart ke liye instant listings banao</p>
-    </div>
-  </div>
+<div class="hero">
+<div class="hero-icon"><i class="ti ti-sparkles"></i></div>
+<div><h1>AI Product Listing Generator</h1><p>Images upload karo — Amazon, Meesho, Flipkart ke liye instant listings banao</p></div>
+</div>
+<div class="upload-zone" id="uploadZone">
+<i class="ti ti-photo-up"></i>
+<p>Images yahan drag karo ya click karke select karo</p>
+<span>Max 6 images &bull; JPG, PNG, WEBP</span>
+</div>
+<input type="file" id="fileInput" accept="image/*" multiple style="display:none">
+<div class="image-grid" id="imageGrid"></div>
 
-  <div class="upload-zone" id="uploadZone">
-    <i class="ti ti-photo-up" aria-hidden="true"></i>
-    <p>Images yahan drag karo ya click karke select karo</p>
-    <span>Max 6 images &bull; JPG, PNG, WEBP</span>
-  </div>
-  <input type="file" id="fileInput" accept="image/*" multiple>
-  <div class="image-grid" id="imageGrid"></div>
-
-  <div class="api-section">
-    <h3><i class="ti ti-robot" aria-hidden="true" style="font-size:16px;color:#7F77DD"></i> AI Model Choose Karo</h3>
-    <div class="ai-toggle">
-      <div class="ai-opt selected" id="opt-gemini" onclick="selectAI('gemini')">
-        <div class="ai-name">Google Gemini</div>
-        <span class="ai-tag free-tag">FREE</span>
-        <div class="ai-desc">No cost, fast, great quality</div>
-      </div>
-      <div class="ai-opt" id="opt-claude" onclick="selectAI('claude')">
-        <div class="ai-name">Claude (Anthropic)</div>
-        <span class="ai-tag paid-tag">PAID</span>
-        <div class="ai-desc">Premium quality, $5 credits</div>
-      </div>
-    </div>
-    <div class="api-field">
-      <label id="apiLabel"><i class="ti ti-key" aria-hidden="true" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i>Google Gemini API Key</label>
-      <input type="password" id="apiKey" placeholder="AIzaSy...">
-      <small id="apiHelp">Free key lo: <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> — koi payment nahi!</small>
-    </div>
-  </div>
-
-  <div class="controls">
-    <div class="field">
-      <label><i class="ti ti-category" aria-hidden="true" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i>Category</label>
-      <select id="category">
-        <option>Electronics</option>
-        <option>Fashion / Clothing</option>
-        <option>Home &amp; Kitchen</option>
-        <option>Beauty &amp; Personal Care</option>
-        <option>Sports &amp; Fitness</option>
-        <option>Toys &amp; Games</option>
-        <option>Books &amp; Stationery</option>
-        <option>Grocery &amp; Food</option>
-        <option>Jewelry &amp; Accessories</option>
-        <option>Baby Products</option>
-        <option>Other</option>
-      </select>
-    </div>
-    <div class="field">
-      <label><i class="ti ti-building-store" aria-hidden="true" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i>Platform</label>
-      <select id="platform">
-        <option value="all">Amazon + Meesho + Flipkart</option>
-        <option value="amazon">Sirf Amazon</option>
-        <option value="flipkart">Sirf Flipkart</option>
-        <option value="meesho">Sirf Meesho</option>
-      </select>
-    </div>
-    <div class="field field-full">
-      <label><i class="ti ti-info-circle" aria-hidden="true" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i>Extra details — brand, material, color, size, price</label>
-      <input type="text" id="extraDetails" placeholder="e.g. Brand: Unigen, Wireless mic, Black color, ₹499">
-    </div>
-  </div>
-
-  <button class="gen-btn" id="generateBtn" disabled>
-    <i class="ti ti-wand" aria-hidden="true"></i>
-    Listing Generate Karo
-  </button>
-  <p class="tip" id="tip">Pehle kam se kam 1 image upload karo</p>
-  <div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
-  <div id="results"></div>
+<div style="background:var(--bg1);border:1.5px solid var(--brd);border-radius:var(--rad-lg);padding:1rem 1.25rem;margin-bottom:1rem">
+<p style="font-size:13px;font-weight:500;color:var(--txt2);margin-bottom:10px;display:flex;align-items:center;gap:6px"><i class="ti ti-robot" style="font-size:16px;color:#7F77DD"></i> AI Model (Gemini = FREE)</p>
+<div style="margin-bottom:10px">
+<label style="font-size:12px;color:var(--txt2);display:block;margin-bottom:4px;font-weight:500"><i class="ti ti-key" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i>Google Gemini API Key (FREE)</label>
+<input type="password" id="apiKey" placeholder="AIzaSy..." style="width:100%;font-size:13px;padding:8px 10px;border-radius:var(--rad-md);border:1.5px solid #AFA9EC;background:var(--bg1);color:var(--txt1)">
+<small style="font-size:11px;color:var(--txt3);margin-top:3px;display:block">Free key lo: <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#7F77DD;font-weight:500">aistudio.google.com/apikey</a> — koi payment nahi!</small>
+</div>
 </div>
 
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem">
+<div>
+<label style="font-size:12px;color:var(--txt2);display:block;margin-bottom:4px;font-weight:500"><i class="ti ti-category" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i>Category</label>
+<select id="category" style="width:100%;font-size:13px;padding:8px 10px;border-radius:var(--rad-md);border:1.5px solid #AFA9EC;background:var(--bg1);color:var(--txt1)">
+<option>Electronics</option><option>Fashion / Clothing</option><option>Home &amp; Kitchen</option><option>Beauty &amp; Personal Care</option><option>Sports &amp; Fitness</option><option>Toys &amp; Games</option><option>Books &amp; Stationery</option><option>Grocery &amp; Food</option><option>Jewelry &amp; Accessories</option><option>Baby Products</option><option>Other</option>
+</select>
+</div>
+<div>
+<label style="font-size:12px;color:var(--txt2);display:block;margin-bottom:4px;font-weight:500"><i class="ti ti-building-store" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i>Platform</label>
+<select id="platform" style="width:100%;font-size:13px;padding:8px 10px;border-radius:var(--rad-md);border:1.5px solid #AFA9EC;background:var(--bg1);color:var(--txt1)">
+<option value="all">Amazon + Meesho + Flipkart</option><option value="amazon">Sirf Amazon</option><option value="flipkart">Sirf Flipkart</option><option value="meesho">Sirf Meesho</option>
+</select>
+</div>
+<div style="grid-column:1/-1">
+<label style="font-size:12px;color:var(--txt2);display:block;margin-bottom:4px;font-weight:500"><i class="ti ti-info-circle" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i>Extra details</label>
+<input type="text" id="extraDetails" placeholder="e.g. Brand: Unigen, Wireless mic, Black, ₹499" style="width:100%;font-size:13px;padding:8px 10px;border-radius:var(--rad-md);border:1.5px solid #AFA9EC;background:var(--bg1);color:var(--txt1)">
+</div>
+</div>
+
+<button id="generateBtn" disabled style="width:100%;padding:13px;background:#7F77DD;color:#fff;border:none;border-radius:var(--rad-md);font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><i class="ti ti-wand"></i> Listing Generate Karo</button>
+<p id="tip" style="font-size:12px;color:var(--txt2);margin-top:8px;text-align:center">Pehle kam se kam 1 image upload karo</p>
+<div id="progressBar" style="height:4px;background:#EEEDFE;border-radius:2px;margin-top:10px;overflow:hidden;display:none"><div id="progressFill" style="height:100%;background:#7F77DD;border-radius:2px;transition:width .4s;width:0%"></div></div>
+<div id="results"></div>
+</div>
 <script>
-let selectedAI='gemini';
-const uploadZone=document.getElementById('uploadZone');
-const fileInput=document.getElementById('fileInput');
-const imageGrid=document.getElementById('imageGrid');
-const generateBtn=document.getElementById('generateBtn');
-const results=document.getElementById('results');
-const tip=document.getElementById('tip');
-const progressBar=document.getElementById('progressBar');
-const progressFill=document.getElementById('progressFill');
+const uploadZone=document.getElementById('uploadZone'),fileInput=document.getElementById('fileInput'),imageGrid=document.getElementById('imageGrid'),generateBtn=document.getElementById('generateBtn'),results=document.getElementById('results'),tip=document.getElementById('tip'),progressBar=document.getElementById('progressBar'),progressFill=document.getElementById('progressFill');
 let uploadedImages=[];
-
-function selectAI(ai){
-  selectedAI=ai;
-  document.querySelectorAll('.ai-opt').forEach(el=>el.classList.remove('selected'));
-  document.getElementById('opt-'+ai).classList.add('selected');
-  const label=document.getElementById('apiLabel');
-  const input=document.getElementById('apiKey');
-  const help=document.getElementById('apiHelp');
-  if(ai==='gemini'){
-    label.innerHTML='<i class="ti ti-key" aria-hidden="true" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i>Google Gemini API Key';
-    input.placeholder='AIzaSy...';
-    help.innerHTML='Free key lo: <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> — koi payment nahi!';
-  } else {
-    label.innerHTML='<i class="ti ti-key" aria-hidden="true" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i>Anthropic API Key';
-    input.placeholder='sk-ant-api03-...';
-    help.innerHTML='Key lo: <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a> — $5 free credits milte hain';
-  }
-  input.value='';
-}
-
-uploadZone.addEventListener('click',()=>fileInput.click());
-uploadZone.addEventListener('dragover',e=>{e.preventDefault();uploadZone.classList.add('dragover')});
-uploadZone.addEventListener('dragleave',()=>uploadZone.classList.remove('dragover'));
-uploadZone.addEventListener('drop',e=>{e.preventDefault();uploadZone.classList.remove('dragover');handleFiles(e.dataTransfer.files)});
-fileInput.addEventListener('change',e=>handleFiles(e.target.files));
-
-function handleFiles(files){
-  const remaining=6-uploadedImages.length;
-  const toProcess=Math.min(files.length,remaining);
-  let done=0;
-  for(let i=0;i<toProcess;i++){
-    const file=files[i];
-    if(!file.type.startsWith('image/'))continue;
-    const reader=new FileReader();
-    reader.onload=e=>{
-      uploadedImages.push({base64:e.target.result,file});
-      done++;
-      if(done===toProcess)renderGrid();
-    };
-    reader.readAsDataURL(file);
-  }
-}
-
-function renderGrid(){
-  imageGrid.innerHTML='';
-  uploadedImages.forEach((img,i)=>{
-    const div=document.createElement('div');
-    div.className='img-thumb';
-    div.innerHTML=`<img src="${img.base64}"><button class="remove" onclick="removeImg(${i})"><i class="ti ti-x" style="font-size:11px"></i></button>`;
-    imageGrid.appendChild(div);
-  });
-  const has=uploadedImages.length>0;
-  generateBtn.disabled=!has;
-  tip.textContent=has?`${uploadedImages.length} image(s) ready — Generate karo!`:'Pehle kam se kam 1 image upload karo';
-  uploadZone.style.opacity=uploadedImages.length>=6?'0.4':'1';
-  uploadZone.style.pointerEvents=uploadedImages.length>=6?'none':'auto';
-}
-
+uploadZone.onclick=()=>fileInput.click();
+uploadZone.ondragover=e=>{e.preventDefault();uploadZone.classList.add('dragover')};
+uploadZone.ondragleave=()=>uploadZone.classList.remove('dragover');
+uploadZone.ondrop=e=>{e.preventDefault();uploadZone.classList.remove('dragover');handleFiles(e.dataTransfer.files)};
+fileInput.onchange=e=>handleFiles(e.target.files);
+function handleFiles(files){const r=6-uploadedImages.length;let d=0;for(let i=0;i<Math.min(files.length,r);i++){const f=files[i];if(!f.type.startsWith('image/'))continue;const reader=new FileReader();reader.onload=ev=>{uploadedImages.push({base64:ev.target.result,file:f});d++;if(d>=Math.min(files.length,r))renderGrid()};reader.readAsDataURL(f)}}
+function renderGrid(){imageGrid.innerHTML='';uploadedImages.forEach((img,i)=>{const d=document.createElement('div');d.className='img-thumb';d.innerHTML=`<img src="${img.base64}"><button class="remove" onclick="removeImg(${i})"><i class="ti ti-x" style="font-size:11px"></i></button>`;imageGrid.appendChild(d)});generateBtn.disabled=!uploadedImages.length;tip.textContent=uploadedImages.length?uploadedImages.length+' image(s) ready — Generate karo!':'Pehle kam se kam 1 image upload karo';uploadZone.style.opacity=uploadedImages.length>=6?'0.4':'1';uploadZone.style.pointerEvents=uploadedImages.length>=6?'none':'auto'}
 function removeImg(i){uploadedImages.splice(i,1);renderGrid()}
+function copyText(id){const el=document.getElementById(id);navigator.clipboard.writeText(el.innerText).then(()=>{const btn=el.parentElement.querySelector('.cbtn');if(btn){btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',1500)}})}
 
-function copyText(id){
-  const el=document.getElementById(id);
-  navigator.clipboard.writeText(el.innerText).then(()=>{
-    const btn=el.parentElement.querySelector('.copy-btn');
-    if(btn){btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',1800)}
-  });
-}
-
-function getPromptText(platformText,category,extra){
-  return `Tu ek expert Indian eCommerce product listing specialist hai.
-
-In product images ko dekh aur ${platformText} ke liye complete SEO-optimized listings banao.
-Category: ${category}
-Extra Details: ${extra||'Not provided'}
-
-SIRF valid JSON return kar — koi markdown, backticks, ya preamble nahi:
-
-{"product_summary":"2-line mein product kya hai","amazon":{"title":"Amazon ke liye 150-200 char title — brand + main feature + size/color + keywords","bullet_points":["5 detailed bullet points — har ek mein ek key benefit, 80-100 chars each"],"description":"200 word description with features and benefits","keywords":["15 search keywords Indian customers use karte hain"]},"flipkart":{"title":"Flipkart ke liye 80-100 char attractive title","bullet_points":["5 bullet points"],"description":"150 word description","keywords":["12 keywords"]},"meesho":{"title":"Meesho ke liye 60-80 char simple relatable title","bullet_points":["4 short bullet points"],"description":"100 word simple description","keywords":["10 keywords Hindi+English mix"]},"aplus":{"headline":"A+ main headline","brand_story":"150 word brand story paragraph","feature_1":{"title":"Feature 1 title","description":"70 word description"},"feature_2":{"title":"Feature 2 title","description":"70 word description"},"feature_3":{"title":"Feature 3 title","description":"70 word description"},"comparison_points":["5 points jo is product ko competitors se alag banate hain"]}}`;
-}
-
-async function callGemini(apiKey,images,promptText){
-  const parts=[];
-  for(const img of images){
-    parts.push({inline_data:{mime_type:img.file.type||'image/jpeg',data:img.base64.split(',')[1]}});
-  }
-  parts.push({text:promptText});
-
-  const resp=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({contents:[{parts}],generationConfig:{temperature:0.7,maxOutputTokens:4000}})
-  });
-
-  if(!resp.ok){
-    const err=await resp.json();
-    throw new Error(err.error?.message||'Gemini API Error: '+resp.status);
-  }
-
-  const data=await resp.json();
-  let text=data.candidates?.[0]?.content?.parts?.[0]?.text||'';
-  text=text.replace(/```json|```/g,'').trim();
-  return JSON.parse(text);
-}
-
-async function callClaude(apiKey,images,promptText){
-  const content=[];
-  for(const img of images){
-    content.push({type:'image',source:{type:'base64',media_type:img.file.type||'image/jpeg',data:img.base64.split(',')[1]}});
-  }
-  content.push({type:'text',text:promptText});
-
-  const resp=await fetch('https://api.anthropic.com/v1/messages',{
-    method:'POST',
-    headers:{
-      'Content-Type':'application/json',
-      'x-api-key':apiKey,
-      'anthropic-version':'2023-06-01',
-      'anthropic-dangerous-direct-browser-access':'true'
-    },
-    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:4000,messages:[{role:'user',content}]})
-  });
-
-  if(!resp.ok){
-    const err=await resp.json();
-    throw new Error(err.error?.message||'Claude API Error: '+resp.status);
-  }
-
-  const data=await resp.json();
-  let text='';
-  for(const block of data.content){if(block.type==='text')text+=block.text;}
-  text=text.replace(/```json|```/g,'').trim();
-  return JSON.parse(text);
-}
-
-generateBtn.addEventListener('click',async()=>{
-  if(!uploadedImages.length)return;
-  const apiKey=document.getElementById('apiKey').value.trim();
-  if(!apiKey){
-    results.innerHTML=`<div class="err-card"><i class="ti ti-alert-circle" aria-hidden="true"></i><div><p><strong>API Key Missing!</strong></p><p style="margin-top:6px;font-size:12px">Pehle apna ${selectedAI==='gemini'?'Gemini':'Anthropic'} API key enter karo.</p></div></div>`;
-    return;
-  }
-
-  generateBtn.disabled=true;
-  progressBar.style.display='block';
-  results.innerHTML='';
-  tip.textContent='AI listing bana raha hai, thoda wait karo...';
-
-  let prog=0;
-  const iv=setInterval(()=>{prog=Math.min(prog+1.5,88);progressFill.style.width=prog+'%'},300);
-  results.innerHTML=`<div class="loader"><div class="spinner"></div><p>Images analyze ho rahi hain...</p><small>${selectedAI==='gemini'?'Google Gemini':'Claude'} se listing generate ho raha hai</small></div>`;
-
-  const category=document.getElementById('category').value;
-  const platform=document.getElementById('platform').value;
-  const extra=document.getElementById('extraDetails').value;
-  const platformText=platform==='all'?'Amazon India, Flipkart, aur Meesho teeno':`${platform.charAt(0).toUpperCase()+platform.slice(1)}`;
-  const promptText=getPromptText(platformText,category,extra);
-
-  try{
-    let listing;
-    if(selectedAI==='gemini'){
-      listing=await callGemini(apiKey,uploadedImages,promptText);
-    } else {
-      listing=await callClaude(apiKey,uploadedImages,promptText);
-    }
-
-    clearInterval(iv);
-    progressFill.style.width='100%';
-
-    setTimeout(()=>{
-      progressBar.style.display='none';
-      renderResults(listing,platform);
-      generateBtn.disabled=false;
-      tip.textContent='Listing ready! Platforms switch karke copy karo.';
-    },400);
-
-  }catch(err){
-    clearInterval(iv);
-    progressBar.style.display='none';
-    progressFill.style.width='0%';
-    results.innerHTML=`<div class="err-card"><i class="ti ti-alert-circle" aria-hidden="true"></i><div><p><strong>Error:</strong> ${err.message}</p><p style="margin-top:6px;font-size:12px">API key check karo ya thodi der baad dobara try karo.</p></div></div>`;
-    generateBtn.disabled=false;
-    tip.textContent='Kuch galat hua, dobara try karo.';
-  }
-});
+generateBtn.onclick=async()=>{
+if(!uploadedImages.length)return;
+const apiKey=document.getElementById('apiKey').value.trim();
+if(!apiKey){results.innerHTML='<div style="background:#FCEBEB;border:1.5px solid #F09595;border-radius:12px;padding:1rem;display:flex;gap:10px"><i class="ti ti-alert-circle" style="font-size:20px;color:#A32D2D"></i><p style="font-size:13px;color:#501313"><b>API Key Missing!</b><br>Pehle Gemini API key enter karo. Free key: <a href="https://aistudio.google.com/apikey" target="_blank">yahan se lo</a></p></div>';return}
+generateBtn.disabled=true;progressBar.style.display='block';progressFill.style.width='0%';
+tip.textContent='AI listing bana raha hai...';
+let prog=0;const iv=setInterval(()=>{prog=Math.min(prog+2,90);progressFill.style.width=prog+'%'},250);
+results.innerHTML='<div style="text-align:center;padding:2rem"><div style="width:32px;height:32px;border:3px solid #EEEDFE;border-top-color:#7F77DD;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px"></div><p style="font-size:13px;color:#555">Gemini images analyze kar raha hai...</p></div>';
+const category=document.getElementById('category').value;
+const platform=document.getElementById('platform').value;
+const extra=document.getElementById('extraDetails').value;
+const platformText=platform==='all'?'Amazon India, Flipkart, aur Meesho teeno':platform.charAt(0).toUpperCase()+platform.slice(1);
+const prompt=`Tu ek expert Indian eCommerce product listing specialist hai. In product images ko dekh aur ${platformText} ke liye complete SEO-optimized listings banao. Category: ${category}. Extra Details: ${extra||'Not provided'}. SIRF valid JSON return kar, koi markdown ya backticks nahi: {"product_summary":"2-line mein product kya hai","amazon":{"title":"150-200 char title","bullet_points":["5 bullet points"],"description":"200 word description","keywords":["15 keywords"]},"flipkart":{"title":"80-100 char title","bullet_points":["5 bullet points"],"description":"150 word description","keywords":["12 keywords"]},"meesho":{"title":"60-80 char title","bullet_points":["4 bullet points"],"description":"100 word description","keywords":["10 keywords"]},"aplus":{"headline":"headline","brand_story":"150 word story","feature_1":{"title":"title","description":"70 words"},"feature_2":{"title":"title","description":"70 words"},"feature_3":{"title":"title","description":"70 words"},"comparison_points":["5 points"]}}`;
+try{
+const parts=[];
+for(const img of uploadedImages){parts.push({inline_data:{mime_type:img.file.type||'image/jpeg',data:img.base64.split(',')[1]}})}
+parts.push({text:prompt});
+const resp=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}],generationConfig:{temperature:0.7,maxOutputTokens:4000}})});
+clearInterval(iv);progressFill.style.width='100%';
+if(!resp.ok){const e=await resp.json();throw new Error(e.error?.message||'API Error '+resp.status)}
+const data=await resp.json();
+let txt=data.candidates?.[0]?.content?.parts?.[0]?.text||'';
+txt=txt.replace(/```json|```/g,'').trim();
+const listing=JSON.parse(txt);
+setTimeout(()=>{progressBar.style.display='none';renderResults(listing,platform);generateBtn.disabled=false;tip.textContent='Listing ready! Copy karo!'},300);
+}catch(err){clearInterval(iv);progressBar.style.display='none';progressFill.style.width='0%';results.innerHTML='<div style="background:#FCEBEB;border:1.5px solid #F09595;border-radius:12px;padding:1rem;display:flex;gap:10px"><i class="ti ti-alert-circle" style="font-size:20px;color:#A32D2D"></i><p style="font-size:13px;color:#501313"><b>Error:</b> '+err.message+'<br>API key check karo ya dobara try karo.</p></div>';generateBtn.disabled=false;tip.textContent='Error — dobara try karo'}
+};
 
 function renderResults(data,pf){
-  const platforms=pf==='all'?['amazon','flipkart','meesho']:([pf]);
-  const allTabs=[...platforms,'aplus'];
-  const colors={amazon:'#FF9900',flipkart:'#2874F0',meesho:'#F43397',aplus:'#7F77DD'};
-  const labels={amazon:'Amazon',flipkart:'Flipkart',meesho:'Meesho',aplus:'A+ Content'};
-
-  let html='';
-  if(data.product_summary){
-    html+=`<div class="summary-card"><i class="ti ti-bulb" aria-hidden="true"></i><p>${data.product_summary}</p></div>`;
-  }
-
-  html+=`<div class="platform-tabs" id="tabs">`;
-  allTabs.forEach((p,i)=>{
-    html+=`<div class="tab${i===0?' active '+p:''}" data-p="${p}" onclick="switchTab(this,'${p}')">${labels[p]}</div>`;
-  });
-  html+=`</div>`;
-
-  allTabs.forEach((p,i)=>{
-    html+=`<div id="tab-${p}" style="display:${i===0?'block':'none'}">`;
-    if(p==='aplus')html+=renderAplus(data.aplus);
-    else if(data[p])html+=renderPlatform(p,data[p],colors[p]);
-    html+=`</div>`;
-  });
-
-  results.innerHTML=html;
+const platforms=pf==='all'?['amazon','flipkart','meesho']:[pf];
+const allTabs=[...platforms,'aplus'];
+const colors={amazon:'#FF9900',flipkart:'#2874F0',meesho:'#F43397',aplus:'#7F77DD'};
+const labels={amazon:'Amazon',flipkart:'Flipkart',meesho:'Meesho',aplus:'A+ Content'};
+let h='';
+if(data.product_summary)h+=`<div style="background:#E1F5EE;border:1.5px solid #5DCAA5;border-radius:12px;padding:1rem;margin-bottom:1rem;display:flex;gap:10px"><i class="ti ti-bulb" style="font-size:20px;color:#0F6E56"></i><p style="font-size:14px;color:#085041;line-height:1.5">${data.product_summary}</p></div>`;
+h+='<div style="display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap">';
+allTabs.forEach((p,i)=>{h+=`<div class="ptab${i===0?' active':''}" data-p="${p}" onclick="switchTab(this,'${p}')" style="padding:7px 16px;border-radius:20px;font-size:12px;cursor:pointer;border:1.5px solid ${i===0?colors[p]:'#AFA9EC'};background:${i===0?colors[p]:'#fff'};color:${i===0?'#fff':'#555'};font-weight:500">${labels[p]}</div>`});
+h+='</div>';
+allTabs.forEach((p,i)=>{h+=`<div id="tab-${p}" style="display:${i===0?'block':'none'}">${p==='aplus'?renderAplus(data.aplus):renderPlatform(p,data[p],colors[p])}</div>`});
+results.innerHTML=h;
 }
-
 function renderPlatform(p,d,color){
-  const kwClass='kw-'+p;
-  return `
-    <div class="listing-card card-${p}">
-      <h3><i class="ti ti-heading" style="font-size:16px;color:${color}"></i> Title <button class="copy-btn" onclick="copyText('${p}-title')">Copy</button></h3>
-      <div class="content" id="${p}-title" style="font-size:15px;font-weight:500">${d.title}</div>
-    </div>
-    <div class="listing-card card-${p}">
-      <h3><i class="ti ti-list" style="font-size:16px;color:${color}"></i> Bullet Points <button class="copy-btn" onclick="copyText('${p}-bullets')">Copy</button></h3>
-      <div class="content" id="${p}-bullets"><ul>${(d.bullet_points||[]).map(b=>`<li>${b}</li>`).join('')}</ul></div>
-    </div>
-    <div class="listing-card card-${p}">
-      <h3><i class="ti ti-align-left" style="font-size:16px;color:${color}"></i> Description <button class="copy-btn" onclick="copyText('${p}-desc')">Copy</button></h3>
-      <div class="content" id="${p}-desc">${d.description}</div>
-    </div>
-    <div class="listing-card card-${p}">
-      <h3><i class="ti ti-tags" style="font-size:16px;color:${color}"></i> Keywords <button class="copy-btn" onclick="copyText('${p}-kw')">Copy</button></h3>
-      <div class="content" id="${p}-kw"><div class="kw-cloud">${(d.keywords||[]).map(k=>`<span class="kw ${kwClass}">${k}</span>`).join('')}</div></div>
-    </div>`;
+if(!d)return'<p>Data not available</p>';
+const kc={amazon:'background:#FFF3CD;color:#633806',flipkart:'background:#E6F1FB;color:#042C53',meesho:'background:#FBEAF0;color:#4B1528'};
+return `<div style="background:#fff;border:1.5px solid #e8e8e8;border-top:3px solid ${color};border-radius:12px;padding:1.25rem;margin-bottom:1rem"><h3 style="font-size:12px;font-weight:500;color:#555;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px"><i class="ti ti-heading" style="color:${color}"></i> Title <button class="cbtn" onclick="copyText('${p}-title')" style="margin-left:auto;padding:3px 10px;font-size:11px;border-radius:12px;border:1px solid #ddd;background:none;cursor:pointer;color:#555">Copy</button></h3><div id="${p}-title" style="font-size:15px;font-weight:500;color:#1a1a2e">${d.title}</div></div>`+
+`<div style="background:#fff;border:1.5px solid #e8e8e8;border-top:3px solid ${color};border-radius:12px;padding:1.25rem;margin-bottom:1rem"><h3 style="font-size:12px;font-weight:500;color:#555;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px"><i class="ti ti-list" style="color:${color}"></i> Bullet Points <button class="cbtn" onclick="copyText('${p}-bp')" style="margin-left:auto;padding:3px 10px;font-size:11px;border-radius:12px;border:1px solid #ddd;background:none;cursor:pointer;color:#555">Copy</button></h3><div id="${p}-bp" style="font-size:14px;color:#1a1a2e;line-height:1.6"><ul style="padding-left:16px">${(d.bullet_points||[]).map(b=>'<li style="margin-bottom:6px">'+b+'</li>').join('')}</ul></div></div>`+
+`<div style="background:#fff;border:1.5px solid #e8e8e8;border-top:3px solid ${color};border-radius:12px;padding:1.25rem;margin-bottom:1rem"><h3 style="font-size:12px;font-weight:500;color:#555;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px"><i class="ti ti-align-left" style="color:${color}"></i> Description <button class="cbtn" onclick="copyText('${p}-desc')" style="margin-left:auto;padding:3px 10px;font-size:11px;border-radius:12px;border:1px solid #ddd;background:none;cursor:pointer;color:#555">Copy</button></h3><div id="${p}-desc" style="font-size:14px;color:#1a1a2e;line-height:1.6">${d.description}</div></div>`+
+`<div style="background:#fff;border:1.5px solid #e8e8e8;border-top:3px solid ${color};border-radius:12px;padding:1.25rem;margin-bottom:1rem"><h3 style="font-size:12px;font-weight:500;color:#555;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px"><i class="ti ti-tags" style="color:${color}"></i> Keywords <button class="cbtn" onclick="copyText('${p}-kw')" style="margin-left:auto;padding:3px 10px;font-size:11px;border-radius:12px;border:1px solid #ddd;background:none;cursor:pointer;color:#555">Copy</button></h3><div id="${p}-kw" style="display:flex;flex-wrap:wrap;gap:6px">${(d.keywords||[]).map(k=>`<span style="font-size:12px;padding:4px 10px;border-radius:12px;font-weight:500;${kc[p]||''}">${k}</span>`).join('')}</div></div>`;
 }
-
 function renderAplus(a){
-  if(!a)return`<div class="err-card"><i class="ti ti-info-circle"></i><p>A+ content generate nahi ho saka.</p></div>`;
-  return `
-    <div class="listing-card card-aplus">
-      <h3><i class="ti ti-crown" style="font-size:16px;color:#7F77DD"></i> Headline <button class="copy-btn" onclick="copyText('ap-hl')">Copy</button></h3>
-      <div class="content" id="ap-hl" style="font-size:16px;font-weight:500;color:#26215C">${a.headline}</div>
-    </div>
-    <div class="listing-card card-aplus">
-      <h3><i class="ti ti-book" style="font-size:16px;color:#7F77DD"></i> Brand Story <button class="copy-btn" onclick="copyText('ap-story')">Copy</button></h3>
-      <div class="content" id="ap-story">${a.brand_story}</div>
-    </div>
-    <div class="listing-card card-aplus">
-      <h3><i class="ti ti-layout-grid" style="font-size:16px;color:#7F77DD"></i> Feature Modules</h3>
-      ${[1,2,3].filter(n=>a['feature_'+n]).map(n=>`<div class="aplus-section" style="margin-top:${n>1?'12px':'0'}"><h4>${a['feature_'+n].title}</h4><p>${a['feature_'+n].description}</p></div>`).join('')}
-    </div>
-    <div class="listing-card card-aplus">
-      <h3><i class="ti ti-trophy" style="font-size:16px;color:#7F77DD"></i> Competitor Advantages <button class="copy-btn" onclick="copyText('ap-comp')">Copy</button></h3>
-      <div class="content" id="ap-comp"><ul>${(a.comparison_points||[]).map(c=>`<li>${c}</li>`).join('')}</ul></div>
-    </div>`;
+if(!a)return'<p style="color:#555">A+ content generate nahi ho saka.</p>';
+return `<div style="background:#fff;border:1.5px solid #e8e8e8;border-top:3px solid #7F77DD;border-radius:12px;padding:1.25rem;margin-bottom:1rem"><h3 style="font-size:12px;font-weight:500;color:#555;text-transform:uppercase;margin-bottom:10px"><i class="ti ti-crown" style="color:#7F77DD"></i> Headline</h3><div id="ap-hl" style="font-size:16px;font-weight:500;color:#26215C">${a.headline}</div></div>`+
+`<div style="background:#fff;border:1.5px solid #e8e8e8;border-top:3px solid #7F77DD;border-radius:12px;padding:1.25rem;margin-bottom:1rem"><h3 style="font-size:12px;font-weight:500;color:#555;text-transform:uppercase;margin-bottom:10px"><i class="ti ti-book" style="color:#7F77DD"></i> Brand Story</h3><div id="ap-story" style="font-size:14px;line-height:1.6">${a.brand_story}</div></div>`+
+`<div style="background:#fff;border:1.5px solid #e8e8e8;border-top:3px solid #7F77DD;border-radius:12px;padding:1.25rem;margin-bottom:1rem"><h3 style="font-size:12px;font-weight:500;color:#555;text-transform:uppercase;margin-bottom:10px"><i class="ti ti-layout-grid" style="color:#7F77DD"></i> Features</h3>${[1,2,3].filter(n=>a['feature_'+n]).map(n=>`<div style="border-left:3px solid #7F77DD;padding-left:12px;margin-bottom:12px"><h4 style="font-size:13px;font-weight:500;color:#534AB7;margin-bottom:4px">${a['feature_'+n].title}</h4><p style="font-size:13px;line-height:1.6">${a['feature_'+n].description}</p></div>`).join('')}</div>`+
+`<div style="background:#fff;border:1.5px solid #e8e8e8;border-top:3px solid #7F77DD;border-radius:12px;padding:1.25rem;margin-bottom:1rem"><h3 style="font-size:12px;font-weight:500;color:#555;text-transform:uppercase;margin-bottom:10px"><i class="ti ti-trophy" style="color:#7F77DD"></i> Competitor Advantages</h3><ul id="ap-comp" style="padding-left:16px;font-size:14px;line-height:1.8">${(a.comparison_points||[]).map(c=>'<li>'+c+'</li>').join('')}</ul></div>`;
 }
-
 function switchTab(el,p){
-  document.querySelectorAll('.tab').forEach(t=>{t.classList.remove('active','amazon','flipkart','meesho','aplus','summary')});
-  document.querySelectorAll('[id^="tab-"]').forEach(t=>t.style.display='none');
-  el.classList.add('active',p);
-  document.getElementById('tab-'+p).style.display='block';
+const colors={amazon:'#FF9900',flipkart:'#2874F0',meesho:'#F43397',aplus:'#7F77DD'};
+document.querySelectorAll('.ptab').forEach(t=>{t.style.background='#fff';t.style.color='#555';t.style.borderColor='#AFA9EC'});
+document.querySelectorAll('[id^="tab-"]').forEach(t=>t.style.display='none');
+el.style.background=colors[p];el.style.color='#fff';el.style.borderColor=colors[p];
+document.getElementById('tab-'+p).style.display='block';
 }
 </script>
 </body>
