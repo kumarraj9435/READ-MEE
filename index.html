@@ -105,15 +105,21 @@ try{
 const parts=[];
 for(const img of uploadedImages){parts.push({inline_data:{mime_type:img.file.type||'image/jpeg',data:img.base64.split(',')[1]}})}
 parts.push({text:prompt});
-const resp=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}],generationConfig:{temperature:0.7,maxOutputTokens:4000}})});
+const models=['gemini-1.5-flash','gemini-2.0-flash','gemini-1.5-pro'];
+let resp,data,success=false;
+for(const model of models){
+resp=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}],generationConfig:{temperature:0.7,maxOutputTokens:4000}})});
+if(resp.ok){data=await resp.json();if(data.candidates&&data.candidates[0]){success=true;break}}
+const errData=await resp.json().catch(()=>({}));
+if(errData.error&&errData.error.message&&errData.error.message.includes('quota')){continue}else if(!resp.ok){throw new Error(errData.error?.message||'API Error '+resp.status)}
+}
+if(!success)throw new Error('Sab models ka quota khatam hai. Naya API key banao: aistudio.google.com/apikey pe jao, naya project create karo aur naya key lo.');
 clearInterval(iv);progressFill.style.width='100%';
-if(!resp.ok){const e=await resp.json();throw new Error(e.error?.message||'API Error '+resp.status)}
-const data=await resp.json();
-let txt=data.candidates?.[0]?.content?.parts?.[0]?.text||'';
+let txt=data.candidates[0].content.parts[0].text||'';
 txt=txt.replace(/```json|```/g,'').trim();
 const listing=JSON.parse(txt);
 setTimeout(()=>{progressBar.style.display='none';renderResults(listing,platform);generateBtn.disabled=false;tip.textContent='Listing ready! Copy karo!'},300);
-}catch(err){clearInterval(iv);progressBar.style.display='none';progressFill.style.width='0%';results.innerHTML='<div style="background:#FCEBEB;border:1.5px solid #F09595;border-radius:12px;padding:1rem;display:flex;gap:10px"><i class="ti ti-alert-circle" style="font-size:20px;color:#A32D2D"></i><p style="font-size:13px;color:#501313"><b>Error:</b> '+err.message+'<br>API key check karo ya dobara try karo.</p></div>';generateBtn.disabled=false;tip.textContent='Error — dobara try karo'}
+}catch(err){clearInterval(iv);progressBar.style.display='none';progressFill.style.width='0%';results.innerHTML='<div style="background:#FCEBEB;border:1.5px solid #F09595;border-radius:12px;padding:1rem;display:flex;gap:10px"><i class="ti ti-alert-circle" style="font-size:20px;color:#A32D2D"></i><p style="font-size:13px;color:#501313"><b>Error:</b> '+err.message+'</p></div>';generateBtn.disabled=false;tip.textContent='Error — dobara try karo'}
 };
 
 function renderResults(data,pf){
